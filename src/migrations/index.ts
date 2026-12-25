@@ -5,6 +5,7 @@ import * as migration_20260918_040345_add_orders_collection from './20260918_040
 import * as migration_20260919_220339_coupons from './20260919_220339_coupons';
 import * as migration_20260929_024721_add_wompi_payment_fields from './20260929_024721_add_wompi_payment_fields';
 import * as migration_20261005_224429_subscribers from './20261005_224429_subscribers';
+import * as migration_20261224_204500_products_sizes from './20261224_204500_products_sizes';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261005_224429_subscribers.up,
     down: migration_20261005_224429_subscribers.down,
-    name: '20261005_224429_subscribers'
+    name: '20261005_224429_subscribers',
+  },
+  {
+    up: migration_20261224_204500_products_sizes.up,
+    down: migration_20261224_204500_products_sizes.down,
+    name: '20261224_204500_products_sizes'
   },
 ];

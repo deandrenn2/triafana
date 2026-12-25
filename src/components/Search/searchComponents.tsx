@@ -1,7 +1,7 @@
 'use client'
 import './searchComponents.css'
 import { useState } from 'react'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
@@ -12,7 +12,6 @@ type Props = {
 export const SearchComponents = ({ onNavigate }: Props) => {
   const router = useRouter()
   const pathname = usePathname()
-  const searchParams = useSearchParams()
   const [query, setQuery] = useState('')
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -25,8 +24,12 @@ export const SearchComponents = ({ onNavigate }: Props) => {
 
   const handleChange = (value: string) => {
     setQuery(value)
-    if (value.trim() === '' && searchParams.get('search')) {
-      const params = new URLSearchParams(searchParams.toString())
+    if (value.trim() !== '') return
+
+    // Se lee la URL aquí y no con useSearchParams: este buscador está en el
+    // layout, y ese hook sin <Suspense> hace fallar el prerender en `next build`.
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('search')) {
       params.delete('search')
       const qs = params.toString()
       router.push(qs ? `${pathname}?${qs}` : pathname)
