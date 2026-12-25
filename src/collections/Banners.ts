@@ -1,7 +1,16 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin } from '../access/roles'
 
 export const Banners: CollectionConfig = {
   slug: 'banners',
+
+  // La página de inicio los lee con la API local, que no pasa por estas reglas.
+  access: {
+    read: isAdmin,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
+  },
 
   admin: {
     useAsTitle: 'title',

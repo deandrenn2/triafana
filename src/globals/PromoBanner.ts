@@ -1,9 +1,16 @@
 import type { GlobalConfig } from 'payload'
+import { isAdmin } from '../access/roles'
 
 export const PromoBanner: GlobalConfig = {
   slug: 'promo-banner',
 
   label: 'Banner de Promociones',
+
+  // La página de inicio lo lee con la API local, que no pasa por estas reglas.
+  access: {
+    read: isAdmin,
+    update: isAdmin,
+  },
 
   admin: {
     description: 'Sección de promociones que aparece en la página de inicio.',

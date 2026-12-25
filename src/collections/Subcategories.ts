@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin } from '../access/roles'
 
 export const Subcategories: CollectionConfig = {
   slug: 'subcategories',
@@ -9,6 +10,9 @@ export const Subcategories: CollectionConfig = {
 
   access: {
     read: () => true,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
 
   fields: [

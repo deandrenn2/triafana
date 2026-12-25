@@ -1,5 +1,8 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin, isAdminOrOwner, nobodyField } from '../access/roles'
 import { orderConfirmationEmail } from '../utilities/emailTemplates'
+
+const serverOnly = { update: nobodyField }
 
 export const Orders: CollectionConfig = {
   slug: 'orders',
@@ -10,22 +13,15 @@ export const Orders: CollectionConfig = {
   },
 
   access: {
-    create: () => true,
-    read: ({ req }) => {
-      if (!req.user) {
-        return false
-      }
-      return {
-        customer: {
-          equals: req.user.id,
-        },
-      }
-    },
-    // Payment status only changes through our own server code (the Wompi
-    // checkout session route and the Wompi webhook), both of which use the
-    // local API and bypass access control. Nobody should be able to PATCH
-    // their own order to APPROVED through the REST/GraphQL API.
-    update: () => false,
+    // Los pedidos solo se crean y se cobran desde nuestro propio servidor (la
+    // sesión de pago y el webhook de Wompi), que usa la API local y no pasa por
+    // estas reglas. Nadie debe poder crear un pedido ni marcarlo como pagado
+    // por la API REST/GraphQL.
+    create: () => false,
+    read: isAdminOrOwner('customer'),
+    // El administrador solo puede cambiar `status`: los demás campos están
+    // bloqueados uno por uno con `serverOnly`.
+    update: isAdmin,
     delete: () => false,
   },
 
@@ -33,6 +29,7 @@ export const Orders: CollectionConfig = {
     {
       name: 'customer',
       type: 'relationship',
+      access: serverOnly,
       relationTo: 'customers',
       required: true,
       label: 'Cliente',
@@ -40,6 +37,7 @@ export const Orders: CollectionConfig = {
     {
       name: 'items',
       type: 'array',
+      access: serverOnly,
       required: true,
       label: 'Productos',
       fields: [
@@ -66,11 +64,13 @@ export const Orders: CollectionConfig = {
     {
       name: 'total',
       type: 'number',
+      access: serverOnly,
       required: true,
     },
     {
       name: 'shipping',
       type: 'group',
+      access: serverOnly,
       label: 'Envío',
       fields: [
         { name: 'address', type: 'text', required: true, label: 'Dirección' },
@@ -96,6 +96,7 @@ export const Orders: CollectionConfig = {
     {
       name: 'reference',
       type: 'text',
+      access: serverOnly,
       required: true,
       unique: true,
       index: true,
@@ -108,6 +109,7 @@ export const Orders: CollectionConfig = {
     {
       name: 'paymentStatus',
       type: 'select',
+      access: serverOnly,
       defaultValue: 'PENDING',
       label: 'Estado del pago',
       options: [
@@ -121,12 +123,14 @@ export const Orders: CollectionConfig = {
     {
       name: 'wompiTransactionId',
       type: 'text',
+      access: serverOnly,
       label: 'ID de transacción Wompi',
       admin: { readOnly: true },
     },
     {
       name: 'paymentMethodType',
       type: 'text',
+      access: serverOnly,
       label: 'Método de pago',
       admin: { readOnly: true },
     },

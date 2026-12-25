@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin, isAdminField, isAdminOrOwner } from '../access/roles'
 import { welcomeEmail } from '../utilities/emailTemplates'
 
 export const Customers: CollectionConfig = {
@@ -7,7 +8,12 @@ export const Customers: CollectionConfig = {
   auth: true,
 
   access: {
+    // Registro público desde /login
     create: () => true,
+    read: isAdminOrOwner('id'),
+    update: isAdminOrOwner('id'),
+    delete: isAdmin,
+    unlock: isAdmin,
   },
   admin: {
     useAsTitle: 'email',
@@ -64,6 +70,11 @@ export const Customers: CollectionConfig = {
     {
       name: 'googleId',
       type: 'text',
+      // Lo escribe el inicio de sesión con Google (API local)
+      access: {
+        create: isAdminField,
+        update: isAdminField,
+      },
       unique: true,
       index: true,
       admin: {

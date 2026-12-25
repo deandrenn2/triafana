@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin, isAdminOrOwner } from '../access/roles'
 import { favoriteAddedEmail } from '../utilities/emailTemplates'
 
 export const Favorites: CollectionConfig = {
@@ -34,17 +35,13 @@ export const Favorites: CollectionConfig = {
   ],
 
   access: {
-    read: ({ req }) => {
-      if (!req.user) {
-        return false
-      }
-
-      return {
-        user: {
-          equals: req.user.id,
-        },
-      }
-    },
+    read: isAdminOrOwner('user'),
+    // Un cliente solo puede guardar favoritos a su propio nombre
+    create: ({ req, data }) =>
+      isAdmin({ req }) ||
+      (req.user?.collection === 'customers' && String(data?.user) === String(req.user.id)),
+    update: isAdmin,
+    delete: isAdminOrOwner('user'),
   },
 
   hooks: {
